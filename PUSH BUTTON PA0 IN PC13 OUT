@@ -1,0 +1,32 @@
+#include "stm32f1xx.h"
+
+int main(void)
+{
+    /* 1. Enable Clock for GPIOA and GPIOC */
+    RCC->APB2ENR |= (1 << 2);   // GPIOA clock
+    RCC->APB2ENR |= (1 << 4);   // GPIOC clock
+
+    /* 2. Configure PC13 as Output Push-Pull */
+    GPIOC->CRH &= ~(0xF << 20);   // Clear bits for PC13
+    GPIOC->CRH |=  (0x2 << 20);   // Output 2MHz Push-Pull
+
+    /* 3. Configure PA0 as Input Pull-Up/Pull-Down */
+    GPIOA->CRL &= ~(0xF << 0);    // Clear bits for PA0
+    GPIOA->CRL |=  (0x8 << 0);    // Input with Pull-Up/Pull-Down
+
+    /* 4. Enable Pull-Up for PA0 */
+    GPIOA->ODR |= (1 << 0);       // PA0 pull-up
+
+    while(1)
+    {
+        /* Check Button */
+        if((GPIOA->IDR & (1 << 0)) == 0)   // Button pressed
+        {
+            GPIOC->BSRR = (1 << (13 + 16)); // PC13 LOW -> LED ON
+        }
+        else
+        {
+            GPIOC->BSRR = (1 << 13);        // PC13 HIGH -> LED OFF
+        }
+    }
+}
